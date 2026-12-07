@@ -283,6 +283,7 @@ void DNSPlugin::process_rdata(
 		DEBUG_MSG("\tData DNAME:\t\t%s\n", rdata.str().c_str());
 		break;
 	case DNS_TYPE_SOA: {
+		const char* rdata_begin = data;
 		rdata << get_name(data);
 		data += get_name_length(data);
 		std::string tmp = get_name(data);
@@ -292,6 +293,11 @@ void DNSPlugin::process_rdata(
 		DEBUG_MSG("\t\tRName:\t\t%s\n", tmp.c_str());
 
 		rdata << " " << tmp;
+
+		if ((data - rdata_begin) + sizeof(struct dns_soa) > length) {
+			DEBUG_MSG("\t\tData:\t\t(SOA rdata too short)\n");
+			break;
+		}
 
 		struct dns_soa* soa = (struct dns_soa*) data;
 		DEBUG_MSG("\t\tSerial:\t\t%u\n", ntohl(soa->serial));
